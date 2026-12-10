@@ -22,7 +22,7 @@ public class TinhDiemTBTests
         Assert.That(thucTe, Is.EqualTo(0).Within(DungSai));
     }
 
-    [TestCase(new[] { 8.5 }, new[] { 3 }, 9.0,
+    [TestCase(new[] { 8.5 }, new[] { 3 }, 8.5,
         TestName = "TinhDiemTB_motPhanTu_traVeDiem")]
     [TestCase(new[] { 8.0, 6.0 }, new[] { 3, 2 }, 7.2,
         TestName = "TinhDiemTB_haiPhanTu_tinhDungTrongSo")]
