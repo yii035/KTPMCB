@@ -1,0 +1,44 @@
+name: Automated tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Run JUnit tests
+        run: mvn -B test
+      - name: Upload Java test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: java-test-and-coverage-reports
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+          if-no-files-found: warn
+
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - name: Run NUnit tests and collect coverage
+        run: dotnet test dotnet/EduReg.Tests/EduReg.Tests.csproj --logger "trx;LogFileName=nunit-tests.trx" --results-directory dotnet/TestResults --collect:"XPlat Code Coverage"
+      - name: Upload .NET test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-test-and-coverage-reports
+          path: dotnet/TestResults/
+          if-no-files-found: warn
