@@ -1,11 +1,9 @@
-name: Automated tests
+name: CI
 
-on:
-  push:
-  pull_request:
+on: [push, pull_request]
 
 jobs:
-  java:
+  java-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,31 +12,32 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
-      - name: Run JUnit tests
+      - name: Chạy kiểm thử đơn vị
         run: mvn -B test
-      - name: Upload Java test and coverage reports
+      - name: Lưu báo cáo kiểm thử và độ bao phủ
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: java-test-and-coverage-reports
+          name: bao-cao-kiem-thu-java
           path: |
             target/surefire-reports/
             target/site/jacoco/
           if-no-files-found: warn
 
-  dotnet:
+  dotnet-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "9.0.x"
-      - name: Run NUnit tests and collect coverage
-        run: dotnet test dotnet/EduReg.Tests/EduReg.Tests.csproj --logger "trx;LogFileName=nunit-tests.trx" --results-directory dotnet/TestResults --collect:"XPlat Code Coverage"
-      - name: Upload .NET test and coverage reports
+      - name: Chạy kiểm thử NUnit
+        working-directory: dotnet
+        run: dotnet test EduReg.Tests/EduReg.Tests.csproj --logger "trx;LogFileName=nunit-tests.trx" --results-directory TestResults --collect:"XPlat Code Coverage"
+      - name: Lưu kết quả
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dotnet-test-and-coverage-reports
+          name: bao-cao-kiem-thu-dotnet
           path: dotnet/TestResults/
           if-no-files-found: warn
